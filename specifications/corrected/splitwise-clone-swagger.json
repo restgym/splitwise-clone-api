@@ -1,0 +1,427 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "host": "localhost:8080",
+  "schemes": [
+    "http"
+  ],
+  "paths": {
+    "/groupId/settled": {
+      "post": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "groupSettled",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "text/plain",
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SettledDTO"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "401": {
+            "description": "The user is not a member of the group",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "404": {
+            "description": "The user or the group does not exist",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "/createGroup": {
+      "post": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "createGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GroupCreationDTO"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/GroupCreationResponseDTO"
+            }
+          }
+        }
+      }
+    },
+    "/addExpense": {
+      "post": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "addExpense",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json",
+          "text/plain"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ExpenseReceivingDTO"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/ExpenseResponseDTO"
+            }
+          },
+          "401": {
+            "description": "The user is not a member of the group",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "404": {
+            "description": "The user or the group does not exist",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "/settleUp/{groupId}/{userId}": {
+      "get": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "settleUpForGroup",
+        "produces": [
+          "application/json",
+          "text/plain"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/TransactionDTO"
+              }
+            }
+          },
+          "401": {
+            "description": "The user is not a member of the group",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "404": {
+            "description": "The user or the group does not exist",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "SettledDTO": {
+      "type": "object",
+      "required": [
+        "groupId",
+        "userId"
+      ],
+      "properties": {
+        "groupId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "userId": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "GroupCreationDTO": {
+      "type": "object",
+      "required": [
+        "usersList"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "INR",
+            "DOLLAR",
+            "POUND",
+            "DINNAR",
+            "EURO",
+            "YEN"
+          ]
+        },
+        "usersList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GroupUser"
+          }
+        }
+      }
+    },
+    "ExpenseReceivingDTO": {
+      "type": "object",
+      "required": [
+        "groupID",
+        "paidByUserID",
+        "userSplit"
+      ],
+      "properties": {
+        "groupID": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        },
+        "description": {
+          "type": "string"
+        },
+        "paidByUserID": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "userSplit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserSplitReceivingDTO"
+          }
+        }
+      }
+    },
+    "UserSplitReceivingDTO": {
+      "type": "object",
+      "required": [
+        "userId",
+        "amount"
+      ],
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "GroupUser": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "mail": {
+          "type": "string"
+        }
+      }
+    },
+    "UserResponseDTO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "email": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "GroupCreationResponseDTO": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "INR",
+            "DOLLAR",
+            "POUND",
+            "DINNAR",
+            "EURO",
+            "YEN"
+          ],
+          "x-nullable": true
+        },
+        "totalSpending": {
+          "type": "number",
+          "format": "double"
+        },
+        "usersList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserResponseDTO"
+          }
+        }
+      }
+    },
+    "ExpenseDTO": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "number",
+          "format": "double"
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "userName": {
+          "type": "string",
+          "x-nullable": true
+        }
+      }
+    },
+    "ExpenseResponseDTO": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "description": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "INR",
+            "DOLLAR",
+            "POUND",
+            "DINNAR",
+            "EURO",
+            "YEN"
+          ],
+          "x-nullable": true
+        },
+        "totalSpending": {
+          "type": "number",
+          "format": "double"
+        },
+        "isGroupSettled": {
+          "type": "string",
+          "enum": [
+            "SETTLED",
+            "NOT_SETTLED"
+          ]
+        },
+        "expenseDTOList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ExpenseDTO"
+          }
+        }
+      }
+    },
+    "TransactionDTO": {
+      "type": "object",
+      "properties": {
+        "fromUserName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "toUserName": {
+          "type": "string",
+          "x-nullable": true
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    }
+  }
+}

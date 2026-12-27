@@ -1,0 +1,376 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "host": "localhost:8080",
+  "schemes": [
+    "http"
+  ],
+  "paths": {
+    "/groupId/settled": {
+      "post": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "groupSettled",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "*/*"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/SettledDTO"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "/createGroup": {
+      "post": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "createGroup",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "*/*"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/GroupCreationDTO"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "/addExpense": {
+      "post": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "addExpense",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "*/*"
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/ExpenseReceivingDTO"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "/settleUp/{groupId}/{userId}": {
+      "get": {
+        "tags": [
+          "group-controller"
+        ],
+        "operationId": "settleUpForGroup",
+        "produces": [
+          "*/*"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "SettledDTO": {
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "userId": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "Expense": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "createDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updateDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        },
+        "description": {
+          "type": "string"
+        },
+        "isSettled": {
+          "type": "string",
+          "enum": [
+            "SETTLED",
+            "NOT_SETTLED"
+          ]
+        },
+        "paidBy": {
+          "$ref": "#/definitions/Users"
+        },
+        "amountSplit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UsersSplit"
+          }
+        }
+      }
+    },
+    "GroupCreationDTO": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "INR",
+            "DOLLAR",
+            "POUND",
+            "DINNAR",
+            "EURO",
+            "YEN"
+          ]
+        },
+        "usersList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Users"
+          }
+        }
+      }
+    },
+    "Users": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "createDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updateDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "name": {
+          "type": "string"
+        },
+        "mail": {
+          "type": "string"
+        },
+        "usersGroups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UsersGroup"
+          }
+        }
+      }
+    },
+    "UsersGroup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "createDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updateDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "totalAmountSpent": {
+          "type": "number",
+          "format": "double"
+        },
+        "isSettled": {
+          "type": "string",
+          "enum": [
+            "SETTLED",
+            "NOT_SETTLED"
+          ]
+        },
+        "defaultCurrency": {
+          "type": "string",
+          "enum": [
+            "INR",
+            "DOLLAR",
+            "POUND",
+            "DINNAR",
+            "EURO",
+            "YEN"
+          ]
+        },
+        "expenses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Expense"
+          }
+        },
+        "users": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Users"
+          }
+        }
+      }
+    },
+    "UsersSplit": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "createDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updateDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "user": {
+          "$ref": "#/definitions/Users"
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    },
+    "ExpenseReceivingDTO": {
+      "type": "object",
+      "properties": {
+        "groupID": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        },
+        "description": {
+          "type": "string"
+        },
+        "paidByUserID": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "userSplit": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UserSplitReceivingDTO"
+          }
+        }
+      }
+    },
+    "UserSplitReceivingDTO": {
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "amount": {
+          "type": "number",
+          "format": "double"
+        }
+      }
+    }
+  }
+}
